@@ -1,0 +1,291 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isKw(s) {
+      return s.matches('(?s)^.{1,100}$');
+    }
+
+    function isBoundedKeywordList(arr) {
+      return arr is list
+        && arr.size() <= 8
+        && (arr.size() == 0 || (isKw(arr[0])
+        && (arr.size() == 1 || (isKw(arr[1])
+        && (arr.size() == 2 || (isKw(arr[2])
+        && (arr.size() == 3 || (isKw(arr[3])
+        && (arr.size() == 4 || (isKw(arr[4])
+        && (arr.size() == 5 || (isKw(arr[5])
+        && (arr.size() == 6 || (isKw(arr[6])
+        && (arr.size() == 7 || isKw(arr[7]))))))))))))))));
+    }
+
+    function isValidUserSyncProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'email', 'displayName',
+          'totalFollows', 'totalChecks', 'totalSkipped', 'totalSessionEarningsUsd',
+          'relaunchLinkOnReturn', 'keepOverlayInBackground',
+          'defaultLinkDelaySeconds', 'defaultVerifyDelaySeconds',
+          'overlayTaskClickDelayMs', 'overlayReturnDelayMs',
+          'installedVersionCode', 'installedVersionName',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'email', 'displayName',
+          'totalFollows', 'totalChecks', 'totalSkipped', 'totalSessionEarningsUsd',
+          'relaunchLinkOnReturn', 'keepOverlayInBackground',
+          'defaultLinkDelaySeconds', 'defaultVerifyDelaySeconds',
+          'overlayTaskClickDelayMs', 'overlayReturnDelayMs',
+          'installedVersionCode', 'installedVersionName',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && data.email is string && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.totalFollows is int && data.totalFollows >= 0
+        && data.totalChecks is int && data.totalChecks >= 0
+        && data.totalSkipped is int && data.totalSkipped >= 0
+        && (data.totalSessionEarningsUsd is number) && data.totalSessionEarningsUsd >= 0
+        && data.relaunchLinkOnReturn is bool
+        && data.keepOverlayInBackground is bool
+        && data.defaultLinkDelaySeconds is int && data.defaultLinkDelaySeconds >= 0 && data.defaultLinkDelaySeconds <= 60
+        && data.defaultVerifyDelaySeconds is int && data.defaultVerifyDelaySeconds >= 0 && data.defaultVerifyDelaySeconds <= 60
+        && data.overlayTaskClickDelayMs is int && data.overlayTaskClickDelayMs >= 100 && data.overlayTaskClickDelayMs <= 15000
+        && data.overlayReturnDelayMs is int && data.overlayReturnDelayMs >= 500 && data.overlayReturnDelayMs <= 30000
+        && data.installedVersionCode is int && data.installedVersionCode >= 1
+        && isNonEmptyString(data.installedVersionName, 40)
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudMacroRule(data, userId) {
+      return data.size() == 24
+        && data.keys().hasAll([
+          'userId', 'name', 'platform', 'targetUrl',
+          'linkDelaySeconds', 'linkDelayMs', 'verifyDelaySeconds', 'returnDelayMs',
+          'autoFollowInTarget', 'autoVerify', 'autoSkipBroken', 'humanJitter',
+          'targetUrlPattern', 'networkFilter', 'relaunchLinkOnReturn',
+          'sessionDurationMinutes', 'targetTasksGoal',
+          'verifyButtonKeywords', 'skipButtonKeywords', 'actionButtonKeywords', 'openTaskButtonKeywords',
+          'builtIn', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && isNonEmptyString(data.name, 120)
+        && data.platform in ['PR_SOCIAL', 'TURBO_ABONNES', 'INSTAGRAM_WEB', 'CUSTOM']
+        && isNonEmptyString(data.targetUrl, 500)
+        && data.linkDelaySeconds is int && data.linkDelaySeconds >= 0 && data.linkDelaySeconds <= 60
+        && data.linkDelayMs is int && data.linkDelayMs >= 0 && data.linkDelayMs <= 30000
+        && data.verifyDelaySeconds is int && data.verifyDelaySeconds >= 0 && data.verifyDelaySeconds <= 60
+        && data.returnDelayMs is int && data.returnDelayMs >= 0 && data.returnDelayMs <= 30000
+        && data.autoFollowInTarget is bool
+        && data.autoVerify is bool
+        && data.autoSkipBroken is bool
+        && data.humanJitter is bool
+        && data.targetUrlPattern is string && data.targetUrlPattern.size() <= 120
+        && data.networkFilter in ['ALL', 'TIKTOK', 'INSTAGRAM', 'TELEGRAM']
+        && data.relaunchLinkOnReturn is bool
+        && data.sessionDurationMinutes is int && data.sessionDurationMinutes >= 1 && data.sessionDurationMinutes <= 1440
+        && data.targetTasksGoal is int && data.targetTasksGoal >= 1 && data.targetTasksGoal <= 5000
+        && isBoundedKeywordList(data.verifyButtonKeywords)
+        && isBoundedKeywordList(data.skipButtonKeywords)
+        && isBoundedKeywordList(data.actionButtonKeywords)
+        && isBoundedKeywordList(data.openTaskButtonKeywords)
+        && data.builtIn is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudValidatedTask(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'platformName', 'network', 'taskType', 'targetHandle',
+          'rewardUsd', 'durationSec', 'validated', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'platformName', 'network', 'taskType', 'targetHandle',
+          'rewardUsd', 'durationSec', 'validated', 'createdAt'
+        ])
+        && data.userId == userId
+        && isNonEmptyString(data.platformName, 80)
+        && isNonEmptyString(data.network, 40)
+        && data.taskType in ['FOLLOW', 'LIKE', 'COMMENT', 'VIEW', 'UNKNOWN']
+        && isNonEmptyString(data.targetHandle, 120)
+        && data.rewardUsd is number && data.rewardUsd >= 0
+        && data.durationSec is number && data.durationSec >= 0
+        && data.validated is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidCloudAppRelease(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'latestVersionCode', 'latestVersionName',
+          'downloadUrl', 'releaseNotes', 'mandatory',
+          'minSupportedVersionCode', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'latestVersionCode', 'latestVersionName',
+          'downloadUrl', 'releaseNotes', 'mandatory',
+          'minSupportedVersionCode', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && data.latestVersionCode is int && data.latestVersionCode >= 1 && data.latestVersionCode <= 1000000
+        && isNonEmptyString(data.latestVersionName, 40)
+        && isNonEmptyString(data.downloadUrl, 1000)
+        && data.downloadUrl.matches('^(https://|market://).+$')
+        && data.releaseNotes is string && data.releaseNotes.size() <= 1000
+        && data.mandatory is bool
+        && data.minSupportedVersionCode is int && data.minSupportedVersionCode >= 1
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+    match /f20Users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserSyncProfile(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserSyncProfile(incoming(), userId)
+        && ((!('userId' in existing()) && incoming().userId == userId) || incoming().userId == existing().userId)
+        && ((!('createdAt' in existing()) && incoming().createdAt is timestamp && incoming().createdAt <= request.time) || incoming().createdAt == existing().createdAt)
+        && incoming().diff(existing()).affectedKeys().hasOnly(
+          (!('createdAt' in existing()) || !('userId' in existing()))
+            ? [
+                'userId', 'email', 'displayName',
+                'totalFollows', 'totalChecks', 'totalSkipped', 'totalSessionEarningsUsd',
+                'relaunchLinkOnReturn', 'keepOverlayInBackground',
+                'defaultLinkDelaySeconds', 'defaultVerifyDelaySeconds',
+                'overlayTaskClickDelayMs', 'overlayReturnDelayMs',
+                'installedVersionCode', 'installedVersionName',
+                'createdAt', 'updatedAt'
+              ]
+            : [
+                'email', 'displayName',
+                'totalFollows', 'totalChecks', 'totalSkipped', 'totalSessionEarningsUsd',
+                'relaunchLinkOnReturn', 'keepOverlayInBackground',
+                'defaultLinkDelaySeconds', 'defaultVerifyDelaySeconds',
+                'overlayTaskClickDelayMs', 'overlayReturnDelayMs',
+                'installedVersionCode', 'installedVersionName',
+                'updatedAt'
+              ]
+        );
+      allow delete: if false;
+
+      match /macroRules/{ruleId} {
+        allow get: if isOwner(userId) && isValidId(ruleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(ruleId)
+          && isValidCloudMacroRule(incoming(), userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(ruleId)
+          && ((!('userId' in existing()) && incoming().userId == userId) || incoming().userId == existing().userId)
+          && ((!('createdAt' in existing()) && incoming().createdAt is timestamp && incoming().createdAt <= request.time) || incoming().createdAt == existing().createdAt)
+          && incoming().diff(existing()).affectedKeys().hasOnly(
+            (!('createdAt' in existing()) || !('userId' in existing()))
+              ? [
+                  'userId', 'name', 'platform', 'targetUrl',
+                  'linkDelaySeconds', 'linkDelayMs', 'verifyDelaySeconds', 'returnDelayMs',
+                  'autoFollowInTarget', 'autoVerify', 'autoSkipBroken', 'humanJitter',
+                  'targetUrlPattern', 'networkFilter', 'relaunchLinkOnReturn',
+                  'sessionDurationMinutes', 'targetTasksGoal',
+                  'verifyButtonKeywords', 'skipButtonKeywords', 'actionButtonKeywords', 'openTaskButtonKeywords',
+                  'builtIn', 'createdAt', 'updatedAt'
+                ]
+              : [
+                  'name', 'platform', 'targetUrl',
+                  'linkDelaySeconds', 'linkDelayMs', 'verifyDelaySeconds', 'returnDelayMs',
+                  'autoFollowInTarget', 'autoVerify', 'autoSkipBroken', 'humanJitter',
+                  'targetUrlPattern', 'networkFilter', 'relaunchLinkOnReturn',
+                  'sessionDurationMinutes', 'targetTasksGoal',
+                  'verifyButtonKeywords', 'skipButtonKeywords', 'actionButtonKeywords', 'openTaskButtonKeywords',
+                  'builtIn', 'updatedAt'
+                ]
+          )
+          && isValidCloudMacroRule(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(ruleId);
+      }
+
+      match /validatedTasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isValidCloudValidatedTask(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /appReleases/{releaseId} {
+        allow get: if isOwner(userId) && isValidId(releaseId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(releaseId)
+          && isValidCloudAppRelease(incoming(), userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(releaseId)
+          && isValidCloudAppRelease(incoming(), userId)
+          && ((!('userId' in existing()) && incoming().userId == userId) || incoming().userId == existing().userId)
+          && ((!('createdAt' in existing()) && incoming().createdAt is timestamp && incoming().createdAt <= request.time) || incoming().createdAt == existing().createdAt)
+          && incoming().diff(existing()).affectedKeys().hasOnly(
+            (!('createdAt' in existing()) || !('userId' in existing()))
+              ? [
+                  'userId', 'latestVersionCode', 'latestVersionName',
+                  'downloadUrl', 'releaseNotes', 'mandatory',
+                  'minSupportedVersionCode', 'createdAt', 'updatedAt'
+                ]
+              : [
+                  'latestVersionCode', 'latestVersionName',
+                  'downloadUrl', 'releaseNotes', 'mandatory',
+                  'minSupportedVersionCode', 'updatedAt'
+                ]
+          );
+        allow delete: if isOwner(userId) && isValidId(releaseId);
+      }
+    }
+
+    match /appUpdates/{releaseId} {
+      allow get: if isSignedIn() && releaseId == 'latest';
+      allow list, create, update, delete: if false;
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

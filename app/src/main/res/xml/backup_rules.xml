@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Cookie snapshots are AES-GCM ciphertext; the Android Keystore key is not backed up. -->
+</full-backup-content>

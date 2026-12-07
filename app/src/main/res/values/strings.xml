@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">F20 BOT</string>
+    <string name="nav_workspace">Workspace</string>
+    <string name="nav_macros">Macros</string>
+    <string name="nav_activity">Activité</string>
+    <string name="nav_settings">Réglages</string>
+    <string name="bot_title">F20 BOT</string>
+    <string name="bot_status_active">ACTIF</string>
+    <string name="bot_status_paused">PAUSE</string>
+    <string name="bot_status_stopped">PRÊT</string>
+    <string name="bot_stop">STOP</string>
+    <string name="bot_pause">PAUSE</string>
+    <string name="bot_resume">REPRENDRE</string>
+    <string name="bot_start">START</string>
+    <string name="accessibility_service_label">F20 BOT Superposition</string>
+    <string name="accessibility_service_description">Automatisation type MacroDroid pour Chrome (TurboAbonnes / pr.social), TikTok, Instagram et Telegram : clic Commencer, lien sous check vert, Suivre vers Suivi(e), retour auto et Vérifier mon abonnement.</string>
+</resources>

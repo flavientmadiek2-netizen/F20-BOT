@@ -1,0 +1,201 @@
+{
+  "entities": {
+    "UserSyncProfile": {
+      "title": "UserSyncProfile",
+      "description": "Authenticated Google user profile, global F20 BOT settings, and lifetime stats synchronized via Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching the document ID." },
+        "email": { "type": "string", "format": "email", "description": "Google account email address." },
+        "displayName": { "type": "string", "description": "Google account display name." },
+        "totalFollows": { "type": "integer", "description": "Lifetime follow actions completed." },
+        "totalChecks": { "type": "integer", "description": "Lifetime verified tasks." },
+        "totalSkipped": { "type": "integer", "description": "Lifetime skipped tasks." },
+        "totalSessionEarningsUsd": { "type": "number", "description": "Cumulative detected earnings in USD." },
+        "relaunchLinkOnReturn": { "type": "boolean", "description": "Auto-relaunch tasks URL upon return." },
+        "keepOverlayInBackground": { "type": "boolean", "description": "Keep floating overlay active in background." },
+        "defaultLinkDelaySeconds": { "type": "integer", "description": "Default link open delay in seconds." },
+        "defaultVerifyDelaySeconds": { "type": "integer", "description": "Default verify delay in seconds." },
+        "overlayTaskClickDelayMs": { "type": "integer", "description": "Overlay task click delay in milliseconds." },
+        "overlayReturnDelayMs": { "type": "integer", "description": "Overlay wait delay after follow in milliseconds." },
+        "installedVersionCode": { "type": "integer", "description": "Currently installed APK versionCode on this account." },
+        "installedVersionName": { "type": "string", "description": "Currently installed APK versionName on this account." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Initial sync server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Latest sync server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "email",
+        "displayName",
+        "totalFollows",
+        "totalChecks",
+        "totalSkipped",
+        "totalSessionEarningsUsd",
+        "relaunchLinkOnReturn",
+        "keepOverlayInBackground",
+        "defaultLinkDelaySeconds",
+        "defaultVerifyDelaySeconds",
+        "overlayTaskClickDelayMs",
+        "overlayReturnDelayMs",
+        "installedVersionCode",
+        "installedVersionName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudMacroRule": {
+      "title": "CloudMacroRule",
+      "description": "Synchronized macro automation configuration for TurboAbonnes, PR Social, or custom platforms.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Display name of the macro rule." },
+        "platform": { "type": "string", "enum": ["PR_SOCIAL", "TURBO_ABONNES", "INSTAGRAM_WEB", "CUSTOM"], "description": "Platform preset key." },
+        "targetUrl": { "type": "string", "description": "Starting tasks page URL." },
+        "linkDelaySeconds": { "type": "integer", "description": "Delay before opening target link in seconds." },
+        "linkDelayMs": { "type": "integer", "description": "Delay before task click in milliseconds." },
+        "verifyDelaySeconds": { "type": "integer", "description": "Wait delay before clicking verify in seconds." },
+        "returnDelayMs": { "type": "integer", "description": "Post-follow pause in milliseconds." },
+        "autoFollowInTarget": { "type": "boolean", "description": "Auto-click Follow inside target tab." },
+        "autoVerify": { "type": "boolean", "description": "Auto-click verify button on return." },
+        "autoSkipBroken": { "type": "boolean", "description": "Auto-skip broken links." },
+        "humanJitter": { "type": "boolean", "description": "Enable natural timing jitter." },
+        "targetUrlPattern": { "type": "string", "description": "Target social URL pattern." },
+        "networkFilter": { "type": "string", "enum": ["ALL", "TIKTOK", "INSTAGRAM", "TELEGRAM"], "description": "Selected social network filter." },
+        "relaunchLinkOnReturn": { "type": "boolean", "description": "Relaunch start URL after verification." },
+        "sessionDurationMinutes": { "type": "integer", "description": "Session target duration in minutes." },
+        "targetTasksGoal": { "type": "integer", "description": "Target tasks goal per session." },
+        "verifyButtonKeywords": { "type": "array", "description": "Verify button keywords." },
+        "skipButtonKeywords": { "type": "array", "description": "Skip button keywords." },
+        "actionButtonKeywords": { "type": "array", "description": "Follow/action button keywords." },
+        "openTaskButtonKeywords": { "type": "array", "description": "Start task button keywords." },
+        "builtIn": { "type": "boolean", "description": "Whether this is a built-in preset rule." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "platform",
+        "targetUrl",
+        "linkDelaySeconds",
+        "linkDelayMs",
+        "verifyDelaySeconds",
+        "returnDelayMs",
+        "autoFollowInTarget",
+        "autoVerify",
+        "autoSkipBroken",
+        "humanJitter",
+        "targetUrlPattern",
+        "networkFilter",
+        "relaunchLinkOnReturn",
+        "sessionDurationMinutes",
+        "targetTasksGoal",
+        "verifyButtonKeywords",
+        "skipButtonKeywords",
+        "actionButtonKeywords",
+        "openTaskButtonKeywords",
+        "builtIn",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudValidatedTask": {
+      "title": "CloudValidatedTask",
+      "description": "Synchronized validated micro-task execution record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "platformName": { "type": "string", "description": "Platform name (e.g. TurboAbonnes, pr.social/tasks)." },
+        "network": { "type": "string", "description": "Social network name (TikTok, IG, etc.)." },
+        "taskType": { "type": "string", "enum": ["FOLLOW", "LIKE", "COMMENT", "VIEW", "UNKNOWN"], "description": "Task action type." },
+        "targetHandle": { "type": "string", "description": "Target handle or link summary." },
+        "rewardUsd": { "type": "number", "description": "Reward earned in USD." },
+        "durationSec": { "type": "number", "description": "Cycle duration in seconds." },
+        "validated": { "type": "boolean", "description": "Whether verification succeeded." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of task completion." }
+      },
+      "required": [
+        "userId",
+        "platformName",
+        "network",
+        "taskType",
+        "targetHandle",
+        "rewardUsd",
+        "durationSec",
+        "validated",
+        "createdAt"
+      ]
+    },
+    "CloudAppUpdate": {
+      "title": "CloudAppUpdate",
+      "description": "Admin-published application release metadata for in-app update checking via Firestore.",
+      "type": "object",
+      "properties": {
+        "latestVersionCode": { "type": "integer", "description": "Latest published Android versionCode." },
+        "latestVersionName": { "type": "string", "description": "Latest published Android versionName (e.g. 1.3.0)." },
+        "downloadUrl": { "type": "string", "description": "HTTPS or market:// release/download page URL." },
+        "releaseNotes": { "type": "string", "description": "Summary of changes included in the release." },
+        "mandatory": { "type": "boolean", "description": "Whether the update is marked as recommended/mandatory." },
+        "minSupportedVersionCode": { "type": "integer", "description": "Minimum supported versionCode." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Publication timestamp." }
+      },
+      "required": [
+        "latestVersionCode",
+        "latestVersionName",
+        "downloadUrl",
+        "releaseNotes",
+        "mandatory"
+      ]
+    },
+    "CloudUserAppRelease": {
+      "title": "CloudUserAppRelease",
+      "description": "Per-user synchronized APK release link stored under the signed-in owner's Firestore document for cross-device App Update downloads.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "latestVersionCode": { "type": "integer", "description": "Synchronized APK versionCode." },
+        "latestVersionName": { "type": "string", "description": "Synchronized APK versionName." },
+        "downloadUrl": { "type": "string", "description": "HTTPS or market:// APK download URL." },
+        "releaseNotes": { "type": "string", "description": "Release notes for this APK build." },
+        "mandatory": { "type": "boolean", "description": "Whether this release is marked mandatory." },
+        "minSupportedVersionCode": { "type": "integer", "description": "Minimum supported versionCode." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp." }
+      },
+      "required": [
+        "userId",
+        "latestVersionCode",
+        "latestVersionName",
+        "downloadUrl",
+        "releaseNotes",
+        "mandatory",
+        "minSupportedVersionCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/f20Users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSyncProfile" },
+      "description": "Per-user F20 BOT sync profile, settings, and lifetime stats."
+    },
+    "/f20Users/{userId}/macroRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/CloudMacroRule" },
+      "description": "Per-user synchronized macro rules and delays."
+    },
+    "/f20Users/{userId}/validatedTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/CloudValidatedTask" },
+      "description": "Per-user validated task records."
+    },
+    "/f20Users/{userId}/appReleases/{releaseId}": {
+      "schema": { "$ref": "#/entities/CloudUserAppRelease" },
+      "description": "Per-user synchronized APK update metadata and download URL."
+    },
+    "/appUpdates/latest": {
+      "schema": { "$ref": "#/entities/CloudAppUpdate" },
+      "description": "Read-only latest application update metadata published via Firebase Console or Admin SDK."
+    }
+  }
+}

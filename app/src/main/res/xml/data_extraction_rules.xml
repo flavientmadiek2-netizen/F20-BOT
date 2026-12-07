@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Cookie snapshots are AES-GCM ciphertext; restored copies cannot be decrypted without the device key. -->
+    </cloud-backup>
+    <device-transfer>
+        <!-- Device-bound Keystore keys are intentionally not transferred. -->
+    </device-transfer>
+</data-extraction-rules>
